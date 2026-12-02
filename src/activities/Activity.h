@@ -32,6 +32,9 @@ class Activity {
   virtual void onExit();
   // Last chance to queue activity-owned state before sleep events are drained.
   virtual void prepareForSleep() {}
+  // Free memory held by background work that can be done again later. Called with the render
+  // lock held, before another activity is pushed on top and before the page turner radio starts.
+  virtual void releaseBackgroundWork() {}
   virtual void loop() {}
 
   virtual void render(RenderLock&&) {}

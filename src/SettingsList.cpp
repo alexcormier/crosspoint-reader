@@ -22,6 +22,13 @@ void forEachBaseSetting(SettingVisitor visit, void* context) {
     values[CrossPointSettings::COVER_TRANSPARENT] = StrId::STR_COVER_TRANSPARENT;
     return values;
   }();
+  static constexpr auto STATUS_BAR_PAGE_NUMBERS_VALUES = [] {
+    std::array<StrId, CrossPointSettings::STATUS_BAR_PAGE_NUMBERS_COUNT> values{};
+    values[CrossPointSettings::PAGE_NUMBERS_HIDE] = StrId::STR_HIDE;
+    values[CrossPointSettings::PAGE_NUMBERS_RIGHT] = StrId::STR_DIR_RIGHT;
+    values[CrossPointSettings::PAGE_NUMBERS_LEFT] = StrId::STR_DIR_LEFT;
+    return values;
+  }();
   static constexpr auto STATUS_BAR_CLOCK_VALUES = [] {
     std::array<StrId, CrossPointSettings::STATUS_BAR_CLOCK_MODE_COUNT> values{};
     values[CrossPointSettings::STATUS_BAR_CLOCK_HIDE] = StrId::STR_HIDE;
@@ -348,8 +355,12 @@ void forEachBaseSetting(SettingVisitor visit, void* context) {
       },
       "koSyncOnSleep", StrId::STR_KOREADER_SYNC));
   // --- Status Bar Settings (web-only, uses StatusBarSettingsActivity) ---
-  emit(SettingInfo::Toggle(StrId::STR_CHAPTER_PAGE_COUNT, &CrossPointSettings::statusBarChapterPageCount,
-                           "statusBarChapterPageCount", StrId::STR_CUSTOMISE_STATUS_BAR));
+  emit(SettingInfo::StaticEnum(StrId::STR_CHAPTER_PAGE_COUNT, &CrossPointSettings::statusBarChapterPageCount,
+                               STATUS_BAR_PAGE_NUMBERS_VALUES, "statusBarChapterPageCount",
+                               StrId::STR_CUSTOMISE_STATUS_BAR));
+  emit(SettingInfo::StaticEnum(StrId::STR_BOOK_PAGE_COUNT, &CrossPointSettings::statusBarBookPageCount,
+                               STATUS_BAR_PAGE_NUMBERS_VALUES, "statusBarBookPageCount",
+                               StrId::STR_CUSTOMISE_STATUS_BAR));
   emit(SettingInfo::Toggle(StrId::STR_BOOK_PROGRESS_PERCENTAGE, &CrossPointSettings::statusBarBookProgressPercentage,
                            "statusBarBookProgressPercentage", StrId::STR_CUSTOMISE_STATUS_BAR));
   emit(SettingInfo::Enum(StrId::STR_PROGRESS_BAR, &CrossPointSettings::statusBarProgressBar,

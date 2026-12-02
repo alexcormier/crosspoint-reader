@@ -88,6 +88,23 @@ if (parsedSize != fileSize) {
 }
 ```
 
+## `sections/book_pages.bin`
+
+### Version 1
+
+The page count of every spine item for one layout, used for book-wide page
+numbers in the status bar. It is written only while the status bar shows book
+page numbers. A file with another version, layout key or spine item count is
+ignored and replaced. It lives in `sections/`, so every wipe of the section
+cache also removes it.
+
+```
+u8  version = 1
+u32 layoutKey            // BookPageCounts::layoutKeyFor(): layout settings + section file version
+u16 spineCount
+u16 pages[spineCount]    // 0xFFFF: not counted yet
+```
+
 ## `section.bin`
 
 ### Version 77

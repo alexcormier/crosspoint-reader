@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Epub.h>
+#include <Epub/BookPageCounts.h>
 #include <Epub/FootnoteEntry.h>
 #include <Epub/PageLink.h>
 #include <Epub/Section.h>
@@ -159,7 +160,41 @@ class EpubReaderActivity final : public ReaderActivity {
   // back as soon as a button is down, so a short press is seen before more pages are built.
   // Returns true if a repaint was requested (caller should skip idle prewarm for this frame).
   bool backgroundBuildTick();
-  void idlePrewarmTick();
+  // After a build step lent the framebuffer: put the page back into it without a panel refresh.
+  // Returns true if it fell back to requesting a repaint.
+  bool restoreLentPageBuffer();
+  // Returns true if it prewarmed a page this frame.
+  bool idlePrewarmTick();
+
+  // Book-wide page numbers in the status bar. The page counts of every chapter for the current
+  // layout fill in by laying out the other chapters, one at a time, in idle loop frames. The table
+  // is allocated only while the status bar shows book page numbers.
+  BookPageCounts bookPages;
+  // The other chapter being counted. It builds only while `section` is not building: two builds
+  // would share the book's CSS parser.
+  std::unique_ptr<Section> bookPagesSection;
+  // Next spine item to count, and the one being counted while bookPagesSection is set.
+  int bookPagesCursor = 0;
+  // Chapters that failed to count in this visit. A failed chapter is tried again only after the
+  // others; after MAX_BOOK_PAGES_FAILURES counting stops until the book is opened again.
+  uint8_t bookPagesFailures = 0;
+  static constexpr uint8_t MAX_BOOK_PAGES_FAILURES = 3;
+  // Key of a layout whose table could not be allocated, so the allocation is not retried each frame.
+  uint32_t bookPagesFailedKey = 0;
+  // Layout the current section was loaded or built with.
+  std::optional<ReaderRenderSpec> sectionSpec;
+  // Requires the render lock. Opens the table for the current layout, or frees it when book page
+  // numbers are not shown.
+  void syncBookPages();
+  // Requires the render lock. Every reader build calls this first: two builds would share the
+  // book's CSS parser. The pages laid out so far stay in a partial section file.
+  void stopBookPagesBuild() { bookPagesSection.reset(); }
+  // Requires the render lock. For a layout change: the pages laid out so far are of no use.
+  void dropBookPagesBuild();
+  // One bounded counting step. Returns true if it did work this frame.
+  bool bookPagesTick();
+  BookPagePosition currentBookPage() const;
+  void releaseBackgroundWork() override;
   bool anyButtonPressed() const;
   // A background build failed in this spine. The error would likely recur, so from then on the
   // spine is built only as far as the reader goes; pages from earlier build steps stay readable.

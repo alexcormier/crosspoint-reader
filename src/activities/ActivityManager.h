@@ -107,6 +107,8 @@ class ActivityManager {
   // Note: if popActivity() on last activity on the stack, we will goHome()
   void popActivity();
 
+  // Requires the render lock. See Activity::releaseBackgroundWork().
+  void releaseBackgroundWork();
   bool preventAutoSleep() const;
   bool requiresExclusiveStorageLoop() const;
   bool isReaderActivity() const;

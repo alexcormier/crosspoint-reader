@@ -247,6 +247,8 @@ Settings are grouped into **System**, **Display**, **Reader**, **Controls**, **L
   - "Book Bar Only" - Show book progress (as bar)
   - "Full w/ Chapter Bar" - Show status bar with chapter progress (as bar)
 
+  **Chapter Page Count** and **Book Page Count** (in Customise Status Bar) show the page number within the current chapter and within the whole book. Each can be hidden or shown on the left or right of the status bar, so both can be shown at once. By default only the chapter page count is shown, on the right. For EPUB books, the reader counts the pages of the other chapters in the background while the page is open and idle, and saves the counts with the book. Until the count is complete, the book page numbers are estimates marked with "~". If some chapters cannot be counted, the numbers stay estimates until you open the book again. The count starts again after you change the font, text settings, margins or orientation. It pauses while a menu or a Bluetooth page turner is in use. XTC books always show exact book page numbers.
+
 - **Hide Battery %**: Configure where to suppress the battery percentage display in the status bar; the battery icon will still be shown:
   
   - "Never" (default) - Always show battery percentage
