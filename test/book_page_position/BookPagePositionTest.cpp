@@ -54,3 +54,27 @@ TEST(BookPagePositionTest, EmptyBookStartsAtPageOne) {
   EXPECT_EQ(position.page, 1);
   EXPECT_EQ(position.total, 1);
 }
+
+TEST(BookPagePositionTest, EstimatesRoundToNearest) {
+  // 1 page per 100 bytes. Before: 1050 bytes = 10.5 pages, rounds up. All unknown: 2040 bytes = 20.4, rounds down.
+  BookPageTotals others;
+  others.unknownBytes = 2040;
+  others.unknownBytesBefore = 1050;
+  const auto position = estimateBookPage(others, 1000, 0, 10, true);
+  EXPECT_EQ(position.page, 11 + 0 + 1);
+  EXPECT_EQ(position.total, 10 + 20);
+}
+
+TEST(BookPagePositionTest, LargestBookDoesNotOverflow) {
+  // 4096 spine items of 65534 pages and nearly 4 GB of HTML, half of it not counted yet.
+  constexpr uint64_t pages = 2048ULL * 65534;
+  constexpr uint64_t bytes = 0x7FFFFFFFULL;
+  BookPageTotals others;
+  others.knownPages = pages;
+  others.knownBytes = bytes;
+  others.unknownBytes = bytes;
+  others.unknownBytesBefore = bytes;
+  const auto position = estimateBookPage(others, 0, 0, 0, true);
+  EXPECT_EQ(position.page, static_cast<int>(pages) + 1);
+  EXPECT_EQ(position.total, static_cast<int>(2 * pages));
+}

@@ -860,10 +860,9 @@ void BaseTheme::fillPopupProgress(const GfxRenderer& renderer, const Rect& layou
   renderer.displayBuffer(HalDisplay::FAST_REFRESH);
 }
 
-void BaseTheme::drawStatusBar(GfxRenderer& renderer, const float bookProgress, const int currentPage,
-                              const int pageCount, std::string title, const int paddingBottom, const int textYOffset,
-                              const bool fillMargin, const bool isPageBookmarked, const bool pageCountEstimated,
-                              const StatusBarPages& bookPages) {
+void BaseTheme::drawStatusBar(GfxRenderer& renderer, const float bookProgress, const StatusBarPages& bookPages,
+                              const StatusBarPages& chapterPages, std::string title, const int paddingBottom,
+                              const int textYOffset, const bool fillMargin, const bool isPageBookmarked) {
   auto metrics = UITheme::getInstance().getMetrics();
   int orientedMarginTop, orientedMarginRight, orientedMarginBottom, orientedMarginLeft;
   renderer.getOrientedViewableTRBL(&orientedMarginTop, &orientedMarginRight, &orientedMarginBottom,
@@ -920,15 +919,15 @@ void BaseTheme::drawStatusBar(GfxRenderer& renderer, const float bookProgress, c
   ProgressItem rightItems[3];
   int leftCount = 0;
   int rightCount = 0;
-  const auto addPages = [&](const uint8_t mode, const int page, const int total, const bool estimated) {
+  const auto addPages = [&](const uint8_t mode, const StatusBarPages& pages) {
     if (mode == CrossPointSettings::PAGE_NUMBERS_HIDE) return;
     ProgressItem& item =
         mode == CrossPointSettings::PAGE_NUMBERS_LEFT ? leftItems[leftCount++] : rightItems[rightCount++];
-    snprintf(item.text, sizeof(item.text), "%d/%d", page, total);
-    item.estimated = estimated;
+    snprintf(item.text, sizeof(item.text), "%d/%d", pages.page, pages.total);
+    item.estimated = pages.estimated;
   };
-  addPages(sb.chapterPagesMode, currentPage, pageCount, pageCountEstimated);
-  if (bookPages.total > 0) addPages(sb.bookPagesMode, bookPages.page, bookPages.total, bookPages.estimated);
+  addPages(sb.chapterPagesMode, chapterPages);
+  if (bookPages.total > 0) addPages(sb.bookPagesMode, bookPages);
   if (sb.showBookProgressPercent) {
     ProgressItem& item = rightItems[rightCount++];
     snprintf(item.text, sizeof(item.text), "%.0f%%", bookProgress);
@@ -946,7 +945,7 @@ void BaseTheme::drawStatusBar(GfxRenderer& renderer, const float bookProgress, c
       progress = static_cast<size_t>(bookProgress);
     } else {
       // Chapter progress
-      progress = (pageCount > 0) ? (static_cast<float>(currentPage) / pageCount) * 100 : 0;
+      progress = (chapterPages.total > 0) ? (static_cast<float>(chapterPages.page) / chapterPages.total) * 100 : 0;
     }
     if (BoardConfig::isEegoA4() && fillMargin) {
       // EEGO A4: a slim line hugging the bottom bezel instead of a slab filling

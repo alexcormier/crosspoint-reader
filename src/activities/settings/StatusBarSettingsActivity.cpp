@@ -261,7 +261,7 @@ void StatusBarSettingsActivity::render(RenderLock&&) {
   }
 
   // Anchor the preview as a footer directly above the button hints.
-  GUI.drawStatusBar(renderer, 75, 8, 32, title, metrics.buttonHintsHeight, 0, false, false, false, {240, 320, false});
+  GUI.drawStatusBar(renderer, 75, {240, 320, false}, {8, 32, false}, title, metrics.buttonHintsHeight, 0, false, false);
 
   renderer.drawCenteredText(UI_10_FONT_ID,
                             renderer.getScreenHeight() - UITheme::getInstance().getStatusBarHeight() -

@@ -22,23 +22,26 @@ struct BookPageTotals {
   bool othersKnown = false;  // no other item is missing a count
 };
 
+// n * num / den, rounded to nearest; 0 when den is 0. Pages stay below 2^28 (at most 4096 spine items with
+// uint16_t page counts) and HTML bytes below 2^32, so n * num fits in 64 bits.
+inline uint64_t scaleRounded(const uint64_t n, const uint64_t num, const uint64_t den) {
+  return den > 0 ? (n * num + den / 2) / den : 0;
+}
+
 // Locate a page in the whole book. The current spine item has spineBytes of HTML and
 // spinePages pages, which may be an estimate while it is still building. Items without
 // a count are estimated from their HTML size and the pages per byte of the items with one.
 inline BookPagePosition estimateBookPage(const BookPageTotals& others, const uint64_t spineBytes, const int pageInSpine,
                                          const int spinePages, const bool spineExact) {
-  const double currentPages = std::max(0, spinePages);
-  const double sampleBytes = static_cast<double>(others.knownBytes + spineBytes);
-  const double pagesPerByte =
-      sampleBytes > 0 ? (static_cast<double>(others.knownPages) + currentPages) / sampleBytes : 0;
-  const double pagesBefore =
-      static_cast<double>(others.knownPagesBefore) + pagesPerByte * static_cast<double>(others.unknownBytesBefore);
-  const double total =
-      static_cast<double>(others.knownPages) + currentPages + pagesPerByte * static_cast<double>(others.unknownBytes);
+  const uint64_t samplePages = others.knownPages + static_cast<uint64_t>(std::max(0, spinePages));
+  const uint64_t sampleBytes = others.knownBytes + spineBytes;
+  const uint64_t pagesBefore =
+      others.knownPagesBefore + scaleRounded(others.unknownBytesBefore, samplePages, sampleBytes);
+  const uint64_t total = samplePages + scaleRounded(others.unknownBytes, samplePages, sampleBytes);
 
   BookPagePosition position;
-  position.page = static_cast<int>(pagesBefore + 0.5) + std::max(0, pageInSpine) + 1;
-  position.total = std::max(static_cast<int>(total + 0.5), position.page);
+  position.page = static_cast<int>(pagesBefore) + std::max(0, pageInSpine) + 1;
+  position.total = std::max(static_cast<int>(total), position.page);
   position.exact = others.othersKnown && spineExact;
   return position;
 }

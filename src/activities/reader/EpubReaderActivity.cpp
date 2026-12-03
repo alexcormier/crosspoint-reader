@@ -2786,7 +2786,6 @@ void EpubReaderActivity::renderStatusBar() const {
   const float pageCount = section ? section->estimatedTotalPages() : 1;
   const float sectionChapterProg = (pageCount > 0) ? (static_cast<float>(currentPage) / pageCount) : 0;
   const float bookProgress = epub ? (epub->calculateProgress(currentSpineIndex, sectionChapterProg) * 100) : 0;
-  const bool pageCountEstimated = section ? section->isBuilding() : false;
 
   std::string title;
   int textYOffset = 0;
@@ -2825,8 +2824,8 @@ void EpubReaderActivity::renderStatusBar() const {
     title = epub ? epub->getTitle() : "";
   }
 
-  GUI.drawStatusBar(renderer, bookProgress, currentPage, pageCount, title, 0, textYOffset, true, currentPageBookmarked,
-                    pageCountEstimated, bookPage);
+  const StatusBarPages chapterPages{currentPage, static_cast<int>(pageCount), section && section->isBuilding()};
+  GUI.drawStatusBar(renderer, bookProgress, bookPage, chapterPages, title, 0, textYOffset, true, currentPageBookmarked);
 }
 
 // ---------------------------------------------------------------------------
